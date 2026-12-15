@@ -1,11 +1,12 @@
 import { filterProducts } from "./search.js";
-import { addItem, removeItem, setQuantity } from "./cart.js";
+import { addItem, removeItem, setQuantity, summarize } from "./cart.js";
 
 const productList = document.querySelector("#products");
 const message = document.querySelector("#message");
 const searchInput = document.querySelector("#search");
 const resetButton = document.querySelector("#reset");
 const cartList = document.querySelector("#cart");
+const summaryElement = document.querySelector("#summary");
 const photos = {
   P01: { src: "images/mug_photo.png", alt: "파란색 머그컵" },
   P02: { src: "images/pouch_photo.png", alt: "노란색 지퍼 파우치" },
@@ -17,6 +18,9 @@ let availableProducts = [];
 let cartErrorMessage = "";
 
 function renderCart() {
+  const { subtotal, shipping, payable } = summarize(state.cart, availableProducts);
+  summaryElement.textContent = `소계 ${priceFormatter.format(subtotal)}원 · 배송비 ${priceFormatter.format(shipping)}원 · 합계 ${priceFormatter.format(payable)}원`;
+
   if (state.cart.length === 0) {
     const emptyMessage = document.createElement("li");
     emptyMessage.textContent = "장바구니가 비어 있습니다.";

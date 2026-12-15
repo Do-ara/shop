@@ -3,11 +3,11 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { runInNewContext } from "node:vm";
 import { filterProducts } from "./search.js";
-import { addItem, removeItem, setQuantity } from "./cart.js";
+import { addItem, removeItem, setQuantity, summarize } from "./cart.js";
 
 const source = await readFile(new URL("./app.js", import.meta.url), "utf8");
 const searchImport = 'import { filterProducts } from "./search.js";';
-const cartImport = 'import { addItem, removeItem, setQuantity } from "./cart.js";';
+const cartImport = 'import { addItem, removeItem, setQuantity, summarize } from "./cart.js";';
 assert.ok(source.includes(searchImport));
 assert.ok(source.includes(cartImport));
 const script = source.replace(searchImport, "").replace(cartImport, "");
@@ -78,6 +78,7 @@ async function render(fetch, onStart = () => {}) {
     addItem,
     removeItem,
     setQuantity,
+    summarize,
     console: { error: (...args) => errors.push(args) },
   });
   onStart({ search, reset });
@@ -192,13 +193,14 @@ test("상품을 불러오지 못한 경우 초기화해도 오류 안내가 유�
 });
 
 test("상품을 담고 수량을 바꾸거나 삭제하며 빈 장바구니를 안내한다", async () => {
-  const { list, cart, message } = await render(response([
+  const { list, cart, message, summary } = await render(response([
     { id: "P01", name: "머그컵", price: 12000 },
   ]));
   assert.equal(cart.children[0].textContent, "장바구니가 비어 있습니다.");
 
   list.children[0].children[1].children[3].dispatch("click");
   assert.equal(cart.children.length, 1);
+  assert.equal(summary.textContent, "소계 12,000원 · 배송비 3,000원 · 합계 15,000원");
   assert.equal(cart.children[0].children[0].textContent, "머그컵 - 12,000원");
   assert.equal(cart.children[0].children[1].textContent, "머그컵 수량");
   assert.equal(cart.children[0].children[2].value, 1);
@@ -216,8 +218,10 @@ test("상품을 담고 수량을 바꾸거나 삭제하며 빈 장바구니를 �
   cart.children[0].children[2].value = "3";
   cart.children[0].children[2].dispatch("change");
   assert.equal(cart.children[0].children[2].value, 3);
+  assert.equal(summary.textContent, "소계 36,000원 · 배송비 0원 · 합계 36,000원");
   assert.equal(message.textContent, "");
 
   cart.children[0].children[3].dispatch("click");
   assert.equal(cart.children[0].textContent, "장바구니가 비어 있습니다.");
+  assert.equal(summary.textContent, "소계 0원 · 배송비 0원 · 합계 0원");
 });
