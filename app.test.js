@@ -3,11 +3,14 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { runInNewContext } from "node:vm";
 import { filterProducts } from "./search.js";
+import { addItem, removeItem, setQuantity } from "./cart.js";
 
 const source = await readFile(new URL("./app.js", import.meta.url), "utf8");
-const importStatement = 'import { filterProducts } from "./search.js";';
-assert.ok(source.includes(importStatement));
-const script = source.replace(importStatement, "");
+const searchImport = 'import { filterProducts } from "./search.js";';
+const cartImport = 'import { addItem, removeItem, setQuantity } from "./cart.js";';
+assert.ok(source.includes(searchImport));
+assert.ok(source.includes(cartImport));
+const script = source.replace(searchImport, "").replace(cartImport, "");
 
 class Element {
   constructor(tagName) {
@@ -50,10 +53,19 @@ async function render(fetch, onStart = () => {}) {
   const message = new Element("p");
   const search = new Element("input");
   const reset = new Element("button");
+  const cart = new Element("ul");
+  const summary = new Element("p");
   const errors = [];
   const document = {
     querySelector(selector) {
-      return { "#products": list, "#message": message, "#search": search, "#reset": reset }[selector];
+      return {
+        "#products": list,
+        "#message": message,
+        "#search": search,
+        "#reset": reset,
+        "#cart": cart,
+        "#summary": summary,
+      }[selector];
     },
     createElement(tagName) {
       return new Element(tagName);
@@ -63,11 +75,14 @@ async function render(fetch, onStart = () => {}) {
     document,
     fetch,
     filterProducts,
+    addItem,
+    removeItem,
+    setQuantity,
     console: { error: (...args) => errors.push(args) },
   });
   onStart({ search, reset });
   await loading;
-  return { list, message, search, reset, errors };
+  return { list, message, search, reset, cart, summary, errors };
 }
 
 function response(data) {
@@ -174,4 +189,35 @@ test("상품을 불러오지 못한 경우 초기화해도 오류 안내가 유�
   reset.dispatch("click");
   assert.equal(search.value, "");
   assert.equal(message.textContent, "상품 데이터를 불러오지 못했습니다. (HTTP 404)");
+});
+
+test("상품을 담고 수량을 바꾸거나 삭제하며 빈 장바구니를 안내한다", async () => {
+  const { list, cart, message } = await render(response([
+    { id: "P01", name: "머그컵", price: 12000 },
+  ]));
+  assert.equal(cart.children[0].textContent, "장바구니가 비어 있습니다.");
+
+  list.children[0].children[1].children[3].dispatch("click");
+  assert.equal(cart.children.length, 1);
+  assert.equal(cart.children[0].children[0].textContent, "머그컵 - 12,000원");
+  assert.equal(cart.children[0].children[1].textContent, "머그컵 수량");
+  assert.equal(cart.children[0].children[2].value, 1);
+  assert.equal(cart.children[0].children[3].textContent, "머그컵 삭제");
+
+  const quantityInput = cart.children[0].children[2];
+  quantityInput.value = "-1";
+  quantityInput.dispatch("change");
+  assert.equal(
+    message.textContent,
+    "허용되지 않는 수량: -1 (1~99 사이의 정수만 입력할 수 있습니다)",
+  );
+  assert.equal(cart.children[0].children[2].value, 1);
+
+  cart.children[0].children[2].value = "3";
+  cart.children[0].children[2].dispatch("change");
+  assert.equal(cart.children[0].children[2].value, 3);
+  assert.equal(message.textContent, "");
+
+  cart.children[0].children[3].dispatch("click");
+  assert.equal(cart.children[0].textContent, "장바구니가 비어 있습니다.");
 });
