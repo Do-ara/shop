@@ -4,6 +4,7 @@ import { loadCart, saveCart } from "./storage.js";
 
 const productList = document.querySelector("#products");
 const message = document.querySelector("#message");
+const count = document.querySelector("#count");
 const searchInput = document.querySelector("#search");
 const resetButton = document.querySelector("#reset");
 const cartList = document.querySelector("#cart");
@@ -172,6 +173,9 @@ async function loadProducts() {
       });
 
       productList.replaceChildren(...cards);
+      if (count) {
+        count.textContent = `상품 ${productsToRender.length}개`;
+      }
       message.textContent = productsToRender.length === 0
         ? "검색 결과가 없습니다. 검색 초기화를 눌러 전체 상품을 보세요."
         : "";
