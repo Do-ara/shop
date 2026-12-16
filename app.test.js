@@ -4,13 +4,16 @@ import { test } from "node:test";
 import { runInNewContext } from "node:vm";
 import { filterProducts } from "./search.js";
 import { addItem, removeItem, setQuantity, summarize } from "./cart.js";
+import { loadCart, saveCart } from "./storage.js";
 
 const source = await readFile(new URL("./app.js", import.meta.url), "utf8");
 const searchImport = 'import { filterProducts } from "./search.js";';
 const cartImport = 'import { addItem, removeItem, setQuantity, summarize } from "./cart.js";';
+const storageImport = 'import { loadCart, saveCart } from "./storage.js";';
 assert.ok(source.includes(searchImport));
 assert.ok(source.includes(cartImport));
-const script = source.replace(searchImport, "").replace(cartImport, "");
+assert.ok(source.includes(storageImport));
+const script = source.replace(searchImport, "").replace(cartImport, "").replace(storageImport, "");
 
 class Element {
   constructor(tagName) {
@@ -48,7 +51,7 @@ class Element {
   }
 }
 
-async function render(fetch, onStart = () => {}) {
+async function render(fetch, onStart = () => {}, storedCart = null) {
   const list = new Element("ul");
   const message = new Element("p");
   const search = new Element("input");
@@ -56,6 +59,17 @@ async function render(fetch, onStart = () => {}) {
   const cart = new Element("ul");
   const summary = new Element("p");
   const errors = [];
+  const localStorage = {
+    value: storedCart,
+    getItem(key) {
+      assert.equal(key, "baram-cart");
+      return this.value;
+    },
+    setItem(key, value) {
+      assert.equal(key, "baram-cart");
+      this.value = value;
+    },
+  };
   const document = {
     querySelector(selector) {
       return {
@@ -79,11 +93,14 @@ async function render(fetch, onStart = () => {}) {
     removeItem,
     setQuantity,
     summarize,
+    loadCart,
+    saveCart,
+    localStorage,
     console: { error: (...args) => errors.push(args) },
   });
   onStart({ search, reset });
   await loading;
-  return { list, message, search, reset, cart, summary, errors };
+  return { list, message, search, reset, cart, summary, errors, localStorage };
 }
 
 function response(data) {
@@ -193,12 +210,13 @@ test("상품을 불러오지 못한 경우 초기화해도 오류 안내가 유�
 });
 
 test("상품을 담고 수량을 바꾸거나 삭제하며 빈 장바구니를 안내한다", async () => {
-  const { list, cart, message, summary } = await render(response([
+  const { list, cart, message, summary, localStorage } = await render(response([
     { id: "P01", name: "머그컵", price: 12000 },
   ]));
   assert.equal(cart.children[0].textContent, "장바구니가 비어 있습니다.");
 
   list.children[0].children[1].children[3].dispatch("click");
+  assert.deepEqual(JSON.parse(localStorage.value), [{ productId: "P01", quantity: 1 }]);
   assert.equal(cart.children.length, 1);
   assert.equal(summary.textContent, "소계 12,000원 · 배송비 3,000원 · 합계 15,000원");
   assert.equal(cart.children[0].children[0].textContent, "머그컵 - 12,000원");
@@ -213,15 +231,45 @@ test("상품을 담고 수량을 바꾸거나 삭제하며 빈 장바구니를 �
     message.textContent,
     "허용되지 않는 수량: -1 (1~99 사이의 정수만 입력할 수 있습니다)",
   );
+  assert.deepEqual(JSON.parse(localStorage.value), [{ productId: "P01", quantity: 1 }]);
   assert.equal(cart.children[0].children[2].value, 1);
 
   cart.children[0].children[2].value = "3";
   cart.children[0].children[2].dispatch("change");
   assert.equal(cart.children[0].children[2].value, 3);
+  assert.deepEqual(JSON.parse(localStorage.value), [{ productId: "P01", quantity: 3 }]);
   assert.equal(summary.textContent, "소계 36,000원 · 배송비 0원 · 합계 36,000원");
   assert.equal(message.textContent, "");
 
   cart.children[0].children[3].dispatch("click");
+  assert.deepEqual(JSON.parse(localStorage.value), []);
   assert.equal(cart.children[0].textContent, "장바구니가 비어 있습니다.");
   assert.equal(summary.textContent, "소계 0원 · 배송비 0원 · 합계 0원");
+});
+
+test("상품을 읽은 뒤 저장된 장바구니를 복원한다", async () => {
+  const storedCart = JSON.stringify([{ productId: "P01", quantity: 2 }]);
+  const { cart, summary, message } = await render(
+    response([{ id: "P01", name: "머그컵", price: 12000 }]),
+    () => {},
+    storedCart,
+  );
+  assert.equal(cart.children[0].children[2].value, 2);
+  assert.equal(summary.textContent, "소계 24,000원 · 배송비 3,000원 · 합계 27,000원");
+  assert.equal(message.textContent, "");
+});
+
+test("저장된 장바구니의 잘못된 항목을 제외하고 안내한다", async () => {
+  const storedCart = JSON.stringify([
+    { productId: "P01", quantity: 1 },
+    { productId: "missing", quantity: 1 },
+    { productId: "P01", quantity: 0 },
+  ]);
+  const { cart, message } = await render(
+    response([{ id: "P01", name: "머그컵", price: 12000 }]),
+    () => {},
+    storedCart,
+  );
+  assert.equal(cart.children.length, 1);
+  assert.equal(message.textContent, "일부 항목이 올바르지 않아 제외했습니다.");
 });
