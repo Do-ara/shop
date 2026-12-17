@@ -8,6 +8,7 @@ const count = document.querySelector("#count");
 const searchInput = document.querySelector("#search");
 const resetButton = document.querySelector("#reset");
 const cartList = document.querySelector("#cart");
+const cartError = document.querySelector("#cart-error");
 const summaryElement = document.querySelector("#summary");
 const photos = {
   P01: { src: "images/mug_photo.png", alt: "파란색 머그컵" },
@@ -47,7 +48,7 @@ function renderCart() {
     label.htmlFor = input.id;
     label.textContent = `${product.name} 수량`;
     input.addEventListener("change", () => {
-      update(() => setQuantity(state.cart, item.productId, Number(input.value)));
+      update(() => setQuantity(state.cart, item.productId, Number(input.value)), cartError || message);
     });
 
     const removeButton = document.createElement("button");
@@ -64,15 +65,23 @@ function renderCart() {
   cartList.replaceChildren(...rows);
 }
 
-function update(change) {
+function update(change, errorElement = message) {
   try {
     state.cart = change();
   } catch (error) {
     renderCart();
     cartErrorMessage = `${error.message} (1~99 사이의 정수만 입력할 수 있습니다)`;
-    message.textContent = cartErrorMessage;
+    errorElement.textContent = cartErrorMessage;
     return;
   }
+
+  if (message.textContent === cartErrorMessage) {
+    message.textContent = "";
+  }
+  if (cartError && cartError.textContent === cartErrorMessage) {
+    cartError.textContent = "";
+  }
+  cartErrorMessage = "";
 
   try {
     saveCart(localStorage, state.cart);
@@ -84,10 +93,6 @@ function update(change) {
   }
 
   renderCart();
-  if (message.textContent === cartErrorMessage) {
-    message.textContent = "";
-  }
-  cartErrorMessage = "";
 }
 
 renderCart();
