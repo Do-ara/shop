@@ -3,81 +3,106 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="일상에 기분 좋은 바람을 더하는 바람상점">
-  <title>바람상점 | 일상에 부는 작은 바람</title>
-  <link rel="stylesheet" href="style.css">
-  <script type="module" src="app.js"></script>
+  <meta name="description" content="좁은 공간에서도 자주 쓰는 물건을 편리하게 정리하는 바람상점">
+  <title>바람상점 | BARAM STORE</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
 </head>
 <body>
   <header class="site-header">
     <div class="header-inner">
       <a class="brand" href="#home" aria-label="바람상점 홈">
-        <span class="brand-mark" aria-hidden="true">✳</span> 바람상점
+        <span class="brand-mark" aria-hidden="true">✳</span>
+        <span>바람상점</span>
       </a>
-      <nav aria-label="주 메뉴">
+      <nav class="site-nav" aria-label="주 메뉴">
         <a href="#products">상품 둘러보기</a>
-        <a href="#about">상점 소개</a>
+        <a href="#about">브랜드 소개</a>
+        <a href="#cart">장바구니</a>
       </nav>
-      <a class="header-link" href="#products">SHOP <span aria-hidden="true">↗</span></a>
     </div>
   </header>
 
   <main id="home">
-    <section class="hero" aria-label="바람상점 소개">
+    <section class="hero" aria-labelledby="hero-title">
       <div class="hero-content">
-        <p class="eyebrow"><span></span> A LITTLE BREEZE FOR YOUR DAY</p>
-        <h1>바람상점</h1>
+        <p class="eyebrow">BARAM STORE <span>·</span> EVERYDAY ORGANIZATION</p>
+        <h1 id="hero-title">바람상점</h1>
         <p class="hero-heading">평범한 하루에<br><em>기분 좋은 바람을.</em></p>
-        <p class="hero-description">매일 곁에 두고 싶은 소소한 물건들.<br>당신의 일상에 가벼운 설렘을 더해요.</p>
-        <a class="button" href="#products">상품 둘러보기 <span aria-hidden="true">↗</span></a>
-        <div class="hero-note"><span>✳</span> 일상을 위한 작고 좋은 발견</div>
+        <p class="hero-description">작은 물건을 정리하는 순간, 일상에 여유가 찾아옵니다.</p>
+        <a class="button" href="#products">상품 둘러보기 <span aria-hidden="true">→</span></a>
       </div>
-      <div class="hero-art" aria-hidden="true">
-        <div class="art-caption">THE LITTLE THINGS<br>MAKE THE DAY.</div>
-        <div class="art-circle">
-          <div class="art-sun">✳</div>
-          <div class="art-vase"><span></span><i></i><b></b></div>
-          <div class="art-shadow"></div>
-        </div>
-        <div class="art-bottom"><span>EVERYDAY, A LITTLE BETTER.</span><span>01 — 03</span></div>
+      <div class="hero-art">
+        <img
+          class="hero-image"
+          src="./images/shop.png"
+          alt="창가의 밝은 책상 위에 놓인 머그, 파우치, 노트"
+          width="1021"
+          height="563"
+          fetchpriority="high"
+        >
       </div>
     </section>
 
-    <section class="product-section section-wrap" aria-labelledby="products-title">
-      <div class="section-top">
-        <div>
-          <p class="section-label"><span>✳</span> OUR COLLECTION</p>
-          <h2 id="products-title">오래도록 곁에 둘 것들<span>.</span></h2>
-          <p class="section-description">작지만 확실한 기분 전환, 바람상점의 물건을 만나보세요.</p>
+    <section id="about" class="brand-intro" aria-labelledby="about-title">
+      <div class="brand-intro-inner">
+        <div class="brand-intro-heading">
+          <p class="eyebrow">A LITTLE MORE ROOM</p>
+          <h2 id="about-title">작은 정리가 만드는<br>일상의 변화</h2>
         </div>
-        <span class="collection-note">THOUGHTFULLY CHOSEN<br>FOR YOUR EVERYDAY ↗</span>
+        <p class="brand-intro-copy">바람상점은 좁은 공간에서도 자주 사용하는 물건을 편리하게 정리할 수 있도록 돕습니다. 머그에는 필기구를, 파우치에는 작은 소품을, 노트에는 일상의 기록을 담아보세요.</p>
       </div>
-      <label for="search">상품명 검색</label>
-      <input id="search" type="search" autocomplete="off">
-      <button id="reset" type="button">검색 초기화</button>
-      <p id="message" role="status" class="status">상품을 불러오는 중입니다.</p>
-      <p id="count"></p>
-      <ul id="products" class="products"></ul>
-      <h2>장바구니</h2>
-      <ul id="cart"></ul>
-      <p id="summary"></p>
     </section>
 
-    <section id="about" class="about section-wrap">
-      <span class="about-star" aria-hidden="true">✳</span>
-      <div>
-        <p class="section-label">A NOTE FROM BARAM</p>
-        <h2>좋아하는 것들로 채우는 하루</h2>
-        <p>바람상점은 일상의 작은 순간을 아끼는 마음으로 시작했습니다.<br>언제나 당신 곁에 기분 좋은 바람이 불기를 바랍니다.</p>
+    <section class="product-section" aria-labelledby="products-title">
+      <div class="section-shell">
+        <div class="section-top">
+          <div>
+            <p class="eyebrow">THE EVERYDAY EDIT</p>
+            <h2 id="products-title">자주 쓰는 물건을 위한 자리</h2>
+            <p class="section-description">작은 도구와 함께 공간을 가볍게 정리해 보세요.</p>
+          </div>
+          <p class="collection-note">SMALL SPACE<br>BETTER DAYS</p>
+        </div>
+
+        <div class="product-tools">
+          <label for="search">상품명 검색</label>
+          <div class="search-controls">
+            <input id="search" type="search" autocomplete="off" placeholder="상품명을 입력하세요">
+            <button id="reset" type="button">검색<br>초기화</button>
+          </div>
+        </div>
+        <div class="product-feedback">
+          <p id="message" role="status" class="status">상품을 불러오는 중입니다.</p>
+          <p id="count"></p>
+        </div>
+        <ul id="products" class="products" aria-label="상품 목록"></ul>
+
+        <section class="cart-section" aria-labelledby="cart-title">
+          <div class="cart-heading">
+            <div>
+              <p class="eyebrow">YOUR EVERYDAY PICKS</p>
+              <h2 id="cart-title">장바구니</h2>
+            </div>
+            <p>담은 상품과 금액을 확인해 보세요.</p>
+          </div>
+          <p id="cart-error" class="cart-error" role="alert"></p>
+          <ul id="cart" class="cart-list" aria-labelledby="cart-title"></ul>
+          <p id="summary" class="cart-summary"></p>
+        </section>
       </div>
-      <span class="about-sign">with a little breeze, BARAM</span>
     </section>
+
   </main>
 
-  <footer>
+  <footer class="site-footer">
     <div class="footer-inner">
-      <div><strong><span>✳</span> 바람상점</strong><p>당신의 일상에 부는 기분 좋은 바람.</p></div>
-      <p>© 바람상점. ALL RIGHTS RESERVED.</p>
+      <div class="footer-branding">
+        <a class="footer-brand" href="#home"><span aria-hidden="true">✳</span> 바람상점</a>
+        <p class="footer-slogan">평범한 하루에 기분 좋은 바람을.</p>
+      </div>
+      <p class="footer-story">바람상점은 일상의 작은 순간을 아끼는 마음으로 시작했습니다. 언제나 당신 곁에 기분 좋은 바람이 불기를 바랍니다.</p>
+      <p class="footer-copyright">© 바람상점. ALL RIGHTS RESERVED.</p>
     </div>
   </footer>
 </body>
